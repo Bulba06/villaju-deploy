@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block titulo %}Reserva {{ reserva.id }} — VillaJu{% endblock %}
+
+{% block conteudo %}
+<h1>Reserva {{ reserva.id }}</h1>
+
+<table>
+  <tbody>
+    <tr><th>Chalé</th><td>{{ reserva.chale_nome }}</td></tr>
+    <tr>
+      <th>Hóspede</th>
+      <td>
+        {# O nome chega decifrado do repositório. Um registro que não
+           decifra aparece marcado, em vez de derrubar a página. #}
+        {% if hospede and hospede.nome %}
+          {{ hospede.nome }}
+        {% else %}
+          <em>registro {{ reserva.hospede_id }} não legível</em>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>Período</th>
+      <td>{{ reserva.data_entrada.strftime('%d/%m/%Y') }} a
+          {{ reserva.data_saida.strftime('%d/%m/%Y') }}
+          ({{ (reserva.data_saida - reserva.data_entrada).days }} diárias)</td>
+    </tr>
+    <tr><th>Pessoas</th><td>{{ reserva.num_pessoas }}</td></tr>
+    {# Bloco 18f: cancelada diz por quê, quando e por quem — o mesmo que o
+       hóspede já via, mais o autor, lido da auditoria. #}
+    <tr><th>Situação</th><td><strong>{{ reserva.situacao }}</strong>
+      {%- if cancelamento %} — {{ cancelamento.motivo }}
+      <br><span class="nota-campo">Cancelada
+        {%- if cancelamento.quando %} em {{ cancelamento.quando.strftime('%d/%m/%Y às %Hh%M') }}{% endif %},
+        {{ cancelamento.quem }}.</span>
+      {%- endif %}</td></tr>
+    <tr>
+      <th>Valor total</th>
+      <td>{{ reserva.valor_total|reais if reserva.valor_total else '—' }}</td>
+    </tr>
+    <tr><th>Observações</th><td>{{ reserva.observacoes or '—' }}</td></tr>
+    <tr><th>Registrada por</th><td>{{ 'pelo site' if reserva.criado_por_perfil == 'hospede' else (reserva.criado_por_login or '—') }}</td></tr>
+    <tr><th>Criada em</th><td>{{ reserva.criado_em.strftime('%d/%m/%Y %H:%M') }}</td></tr>
+  </tbody>
+</table>
+
+{# 20/11, a pedido do Dimas: quem vai, com o titular no topo e os
+   documentos inteiros — a mesma lista do card de Pagamentos. Só o
+   administrador recebe o link de edição (Bloco 15b). #}
+<h2>Quem vai</h2>
+<ol class="lista-de-hospedes">
+  <li>
+    {% if hospede %}{{ hospede.nome }}{% if hospede.documento %} — documento {{ hospede.documento }}{% endif %}{% else %}<em>cadastro ilegível</em>{% endif %}
+    — titular
+  </li>
+  {% if acompanhantes is none %}
+  <li><em>lista de acompanhantes ilegível</em></li>
+  {% else %}
+  {% for pessoa in acompanhantes %}
+  <li>
+    {{ pessoa.nome }}
+    {% if pessoa.documento %}— documento {{ pessoa.documento }}{% endif %}
+    {% if pessoa.menor_de_idade %}— menor de idade{% endif %}
+  </li>
+  {% endfor %}
+  {% endif %}
+</ol>
+{% if tem_perfil('administrador') and reserva.situacao in ('pendente', 'confirmada') %}
+<p class="acoes-de-navegacao"><a class="botao botao--secundario" href="{{ url_for('quem_vai.editar', identificador=reserva.id) }}">Editar a lista de quem vai</a></p>
+{% endif %}
+
+<h2>Valor da estadia</h2>
+
+{% if conta %}
+{# A conta aberta mostra de onde vem o total. Com a virada de temporada, o
+   hóspede vê que parte das noites custou a tarifa de alta — em vez de um
+   número que ele não consegue conferir. #}
+<table>
+  <thead>
+    <tr><th>Período</th><th>Noites</th><th>Diária</th><th>Subtotal</th></tr>
+  </thead>
+  <tbody>
+    {% for trecho in conta.trechos %}
+    <tr>
+      <td>{{ trecho.de.strftime('%d/%m') }} a {{ trecho.ate.strftime('%d/%m/%Y') }}
+          {{ '(' ~ trecho.descricao ~ ')' if trecho.descricao }}</td>
+      <td>{{ trecho.noites }}</td>
+      <td>{{ trecho.valor_diaria|reais }}</td>
+      <td>{{ trecho.subtotal|reais }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <th colspan="3">Total · {{ conta.noites }} noite{{ 's' if conta.noites != 1 }}</th>
+      <th>{{ conta.total|reais }}</th>
+    </tr>
+  </tbody>
+</table>
+
+{% if conta.atravessa_virada %}
+<p>Esta estadia atravessa uma virada de temporada: as noites foram
+   somadas uma a uma, com a tarifa vigente em cada data.</p>
+{% endif %}
+{% else %}
+<p>Não há tarifa cadastrada para todo o período. A reserva foi registrada
+   sem valor; cadastre a tarifa e edite a reserva para calcular.</p>
+{% endif %}
+
+{# Bloco 17: a conversa com o hóspede. O texto é escapado pelo Jinja2. A
+   resposta marca as mensagens dele como lidas; "Marcar como lidas" serve
+   para quem leu e não precisa responder. #}
+<h2 id="conversa">Conversa com o hóspede</h2>
+{% include "painel/_mural.html" %}
+
+{% if mensagens|selectattr('nao_lida')|list %}
+<form method="post" class="acao"
+      action="{{ url_for('conversa.marcar_como_lidas', identificador=reserva.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secundario">Marcar como lidas</button>
+</form>
+{% endif %}
+
+<form method="post" class="formulario formulario--conversa"
+      action="{{ url_for('conversa.enviar_da_equipe', identificador=reserva.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="texto">Responder</label>
+  <textarea id="texto" name="texto" rows="3" maxlength="{{ limite_da_mensagem }}" required></textarea>
+  <p class="nota-campo">O hóspede lê a conversa em Minhas reservas, se tiver
+     conta. Até {{ limite_da_mensagem }} caracteres.</p>
+  <button type="submit">Enviar resposta</button>
+</form>
+
+<h2>Situação</h2>
+
+{% if reserva.situacao == 'pendente' %}
+{# Bloco 16b: não há "Marcar como confirmada". Confirmar é conferir o Pix,
+   e o lançamento entra junto. A reserva antiga, de antes do controle do
+   Pix, não tem o que conferir: só pode ser cancelada e registrada de novo. #}
+{% if reserva.modalidade %}
+<p>A reserva é confirmada quando a equipe confere o Pix, em
+   <a href="{{ url_for('pagamentos.cards') }}">Pagamentos</a>.</p>
+{% else %}
+<p>Reserva anterior ao controle do Pix. Para confirmá-la, cancele e
+   registre de novo: a nova entra no controle do Pix.</p>
+{% endif %}
+{% endif %}
+
+{% if reserva.situacao == 'confirmada' %}
+{# Bloco 17d: não há "Marcar como concluída". A reserva se conclui sozinha
+   quando a saída chega com o pagamento quitado. #}
+<p>A reserva é concluída automaticamente depois da data de saída, com o
+   pagamento quitado.</p>
+{% endif %}
+
+{% if transicoes %}
+{# Cada transição é um POST próprio, com token CSRF. A situação não vem do
+   formulário de edição: de `cancelada` não se volta, e misturar as duas
+   coisas permitiria reabilitar uma reserva por um campo oculto. #}
+{# Bloco 17e: cancelar diz o motivo, e o motivo decide a devolução — a
+   mesma regra do site. Cada botão mostra, antes do clique, quanto volta
+   ao hóspede se o cancelamento for hoje. #}
+<p>Cancelar a reserva:</p>
+{# Bloco 18e: "Sem devolução" numa reserva que ninguém pagou dava a
+   entender que havia dinheiro retido. Pela regra, o cancelamento pela
+   pousada devolve tudo o que foi pago — então o maior valor da prévia É o
+   pago, e zero nele quer dizer que nada entrou. #}
+{% set nada_pago = (previa.values()|max) == 0 %}
+<div class="cancelamento-pela-equipe">
+  {% for motivo, rotulo in rotulos_do_motivo.items() %}
+  <form method="post" class="acao-da-situacao"
+        action="{{ url_for('reservas.mudar_situacao', identificador=reserva.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="situacao" value="cancelada">
+    <input type="hidden" name="motivo" value="{{ motivo }}">
+    <button type="submit" class="secundario perigo">Cancelar {{ rotulo }}</button>
+    <p class="nota-campo">
+      {% if previa[motivo] > 0 %}Devolve {{ previa[motivo]|reais }} ao hóspede.{% elif nada_pago %}Nada foi pago ainda.{% else %}Sem devolução.{% endif %}
+    </p>
+  </form>
+  {% endfor %}
+</div>
+{% else %}
+<p>Uma reserva {{ reserva.situacao }} não muda mais de situação.</p>
+{% endif %}
+
+<h2>Ações</h2>
+<p class="acoes-de-navegacao">
+  {% if reserva.situacao in ('pendente', 'confirmada') %}
+  <a class="botao botao--secundario" href="{{ url_for('reservas.editar', identificador=reserva.id) }}">Editar</a>
+  {% endif %}
+  <a class="botao botao--secundario" href="{{ url_for('painel.inicio') }}">Voltar ao painel</a>
+</p>
+{% endblock %}

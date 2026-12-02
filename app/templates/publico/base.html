@@ -1,0 +1,96 @@
+<!doctype html>
+{#
+  Molde da face pública.
+
+  É um molde PRÓPRIO, não uma herança de `base.html`. A razão é que o
+  molde da área autenticada desenha a barra de navegação com Reservas,
+  Disponibilidade e Hóspedes, e chama `tem_perfil()` para decidir o que
+  mostrar. Reaproveitá-lo aqui faria a página pública depender de lógica
+  de autorização que ela não deveria sequer consultar — e bastaria um
+  esquecimento num `{% if %}` para um link interno aparecer ao visitante.
+
+  Dois moldes separados custam alguma repetição de HTML. O que se ganha é
+  que a face pública não tem como exibir elemento da face interna, porque
+  não os conhece.
+
+  Como no resto do projeto: escape automático do Jinja2 ativo, nenhum
+  `|safe` em conteúdo de usuário, nenhum JavaScript e nenhum recurso
+  externo.
+#}
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ hospedaria.nome }}{% endblock %}</title>
+  <meta name="description"
+        content="{{ hospedaria.chamada }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/villaju.css') }}">
+</head>
+<body class="publico">
+
+{# O cabeçalho é uma faixa de largura inteira com o conteúdo dentro da
+   coluna central — a mesma dos 70% do corpo. Sem isso, os links
+   encostavam na borda da janela enquanto o texto ficava centralizado, e
+   as duas coisas pareciam de páginas diferentes. #}
+<header class="cabecalho-publico">
+  <div class="coluna-central">
+    {# Bloco 18e: o mesmo selo da barra interna; `alt` vazio porque o
+       nome vem escrito ao lado. #}
+    <a class="marca" href="{{ url_for('publico.inicio') }}"><img class="marca__selo" src="{{ url_for('static', filename='img/marca/villaju-selo.jpg') }}" alt="" width="72" height="36">{{ hospedaria.nome }}</a>
+
+    {# Sem link para "Chalés": eles são a página, e âncora para o que já
+       está à vista é ruído.
+
+       Sem "Consultar disponibilidade" desde o Bloco 13: a chamada já
+       está em botão no corpo da página inicial, e repetir a mesma ação
+       duas vezes na mesma tela divide a atenção sem oferecer nada.
+
+       "Localização" foi o último no Bloco 13: âncora para o rodapé, não
+       destino. Desde o Bloco 17, "Fale com a pousada" vem DEPOIS dela —
+       decisão do Dimas em 20/11: é por onde termina a visita de quem
+       ainda tem dúvida. Ele substitui "Falar com a recepção", que levava
+       ao formulário público de contato, removido. #}
+    <nav>
+      <a href="{{ url_for('publico.criar_conta') }}">Criar conta</a>
+      <a href="{{ url_for('publico.regulamento') }}">Regulamento</a>
+      <a href="#localizacao">Localização</a>
+      <a href="{{ url_for('publico.fale_com_a_pousada') }}">Fale com a pousada</a>
+    </nav>
+
+    {# "Entrar", e não mais "Área da equipe".
+
+       O nome descreve a AÇÃO em vez do destino, e serve aos dois públicos:
+       a recepção e o hóspede que acabou de criar conta — que antes não
+       tinha por onde entrar sem adivinhar que o link da equipe era para
+       ele também.
+
+       Em botão, e não link discreto: desde o autocadastro existir, entrar
+       deixou de ser serviço interno. Para quem já tem sessão aberta, leva
+       direto ao painel. #}
+    <a class="entrar"
+       href="{{ url_for('painel.inicio') if sessao_usuario else url_for('auth.login') }}">
+      {{ 'Painel' if sessao_usuario else 'Entrar' }}
+    </a>
+  </div>
+</header>
+
+<main class="coluna-central">
+  {% block conteudo %}{% endblock %}
+</main>
+
+{# A âncora da localização é o rodapé, que está em toda página pública:
+   o link "Localização" funciona em qualquer uma, e não só na inicial
+   (até 20/11 ele apontava para uma seção que só a inicial tinha). #}
+<footer class="rodape-publico" id="localizacao">
+  <p>
+    <strong>{{ hospedaria.nome }}</strong> &middot;
+    {{ hospedaria.endereco }} &middot; {{ hospedaria.cidade }}
+  </p>
+  <p class="rodape-regiao">{{ hospedaria.regiao }}</p>
+  <p class="aviso-academico">
+    Projeto Integrador 4 — Bacharelado em Cibersegurança — PUC-Campinas.
+  </p>
+</footer>
+
+</body>
+</html>

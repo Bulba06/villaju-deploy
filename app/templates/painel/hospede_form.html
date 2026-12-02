@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Editar hóspede — VillaJu{% endblock %}
+
+{% block conteudo %}
+<h1>Editar hóspede {{ hospede.id }}</h1>
+
+{% if contato %}
+{# Chegou pela conversão de um pedido de contato: os campos vêm
+   preenchidos com o que a pessoa informou, e falta só o documento. #}
+<p class="subtitulo">
+  Convertendo o pedido de contato {{ contato.id }}. O documento não foi
+  pedido no formulário público e precisa ser obtido no atendimento.
+</p>
+{% endif %}
+
+{# Nome, documento, telefone e e-mail são cifrados com AES-256-GCM antes
+   de qualquer INSERT. O que for digitado aqui chega ilegível ao banco —
+   nem o administrador do MySQL consegue ler sem a chave, que vive no .env
+   e nunca no repositório. #}
+
+{# O parâmetro `acao` e a variável `novo` saíram no Bloco 4 da Etapa 5,
+   junto com as duas rotas que criavam hóspede. Este formulário serve
+   agora a um único destino: a correção de um cadastro que já existe. #}
+<form method="post" class="formulario"
+      action="{{ url_for('hospedes.editar', identificador=hospede.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="nome">Nome completo *</label>
+  <input type="text" id="nome" name="nome" required autofocus
+         maxlength="150" value="{{ dados.nome or '' }}">
+
+  <label for="documento">Documento *</label>
+  <input type="text" id="documento" name="documento" required
+         maxlength="60" value="{{ dados.documento or '' }}">
+
+  <label for="telefone">Telefone</label>
+  <input type="text" id="telefone" name="telefone"
+         maxlength="40" value="{{ dados.telefone or '' }}">
+
+  <label for="email">E-mail</label>
+  <input type="email" id="email" name="email"
+         maxlength="150" value="{{ dados.email or '' }}">
+
+  <button type="submit">Salvar</button>
+</form>
+
+{% if tem_perfil('administrador') %}
+<h2>Excluir</h2>
+<p>A exclusão é definitiva e só é permitida para hóspede sem reserva e sem
+   conta de acesso. É a única operação do sistema que destrói dado.</p>
+<form method="post" class="acao"
+      action="{{ url_for('hospedes.excluir', identificador=hospede.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secundario perigo">Excluir hóspede {{ hospede.id }}</button>
+</form>
+{% endif %}
+
+<p class="acoes-de-navegacao"><a class="botao botao--secundario" href="{{ url_for('hospedes.listar') }}">Voltar à lista</a></p>
+{% endblock %}

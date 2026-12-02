@@ -1,0 +1,137 @@
+{% extends "publico/base.html" %}
+{% block titulo %}{{ chale.nome }} — {{ hospedaria.nome }}{% endblock %}
+
+{% block conteudo %}
+<p class="migalha">
+  <a href="{{ url_for('publico.inicio') }}">{{ hospedaria.nome }}</a>
+  &rsaquo; {{ chale.nome }}
+</p>
+
+<h1>{{ chale.nome }}</h1>
+<p class="subtitulo">
+  Até {{ chale.capacidade }} pessoas &middot; {{ chale.configuracao_camas }}
+</p>
+
+{# ---------------------------------------------------------------------
+   A galeria, sem JavaScript
+
+   Cada miniatura é um **link** para esta mesma página com `?foto=N`, e o
+   servidor desenha aquela como a grande.
+
+   Três razões para ser assim, e a primeira é a mesma que justificou dar
+   endereço próprio a cada chalé:
+
+   - cada foto ganha endereço, compartilhável e indexável — e o RF10 é
+     sobre divulgação;
+   - funciona para quem navega por teclado ou leitor de tela, porque são
+     links de verdade e não controles simulados;
+   - carrega uma imagem de cada vez.
+
+   A alternativa em CSS puro — campos de rádio escondidos com `:checked ~`
+   — seria instantânea, mas baixaria as cinco fotos de uma vez, não daria
+   endereço a nenhuma, e o leitor de tela anunciaria as miniaturas como
+   botões de rádio.
+
+   CONTEÚDO PROVISÓRIO: enquanto as fotos da parceira não chegam, cada
+   lugar é um bloco de cor. A cor vem de CLASSE e não de atributo
+   `style=`, porque a política de conteúdo declara `style-src 'self'` sem
+   `unsafe-inline` — uma versão anterior escreveu a cor no HTML e o
+   navegador a bloqueou, deixando os blocos vazios na tela.
+   --------------------------------------------------------------------- #}
+<section class="galeria" aria-label="Fotos do chalé {{ chale.nome }}">
+  <div class="galeria-grande amostra--{{ cor_da_foto(chale.id, foto) }}">
+    <span>{{ chale.nome }} — foto {{ foto }} de {{ total_de_fotos }}</span>
+  </div>
+
+  <ul class="galeria-miniaturas">
+    {% for indice in range(1, total_de_fotos + 1) %}
+    <li>
+      {% if indice == foto %}
+      {# A que já está em exibição não é link: clicar nela não levaria a
+         lugar nenhum, e um link que não leva a lugar nenhum confunde quem
+         navega por teclado. `aria-current` diz ao leitor de tela qual
+         é. #}
+      <span class="miniatura miniatura--atual amostra--{{ cor_da_foto(chale.id, indice) }}"
+            aria-current="true">
+        <span class="rotulo-miniatura">{{ indice }}</span>
+      </span>
+      {% else %}
+      <a class="miniatura amostra--{{ cor_da_foto(chale.id, indice) }}"
+         href="{{ url_for('publico.chale', apelido=apelido, foto=indice) }}">
+        <span class="rotulo-miniatura">{{ indice }}</span>
+        <span class="apenas-leitor">
+          Ver a foto {{ indice }} do chalé {{ chale.nome }}
+        </span>
+      </a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <p class="nota-campo">
+    As fotografias definitivas da pousada ainda não foram recebidas.
+    Os blocos acima ocupam o lugar delas.
+  </p>
+</section>
+
+<section class="dados-do-chale">
+  <h2>Sobre o chalé</h2>
+
+  {% if chale.descricao %}
+  <p>{{ chale.descricao }}</p>
+  {% endif %}
+
+  <dl>
+    <dt>Capacidade</dt>
+    <dd>até {{ chale.capacidade }} pessoas</dd>
+
+    <dt>Camas</dt>
+    <dd>{{ chale.configuracao_camas }}</dd>
+
+    {% if chale.comodidades %}
+    <dt>Comodidades</dt>
+    <dd>{{ chale.comodidades }}</dd>
+    {% endif %}
+  </dl>
+
+  {# Nenhum valor. A decisão é da Etapa 5 e vale em toda a face pública: o
+     valor aparece na tela de reserva, para quem já entrou com a própria
+     conta, calculado noite a noite com as tarifas de baixa e alta
+     temporada que o administrador mantém em Chalés. (23/11: a versão
+     anterior deste comentário falava em "margem de negociar caso a caso";
+     não é o caso — os valores são os das tarifas cadastradas.) #}
+</section>
+
+{# 20/11: o convite muda conforme quem está vendo. O login NÃO aceita
+   destino de volta para esta página — sem parâmetro de destino, não há
+   redirecionamento aberto para proteger. Quem entra cai no Painel, onde
+   os cards dos chalés abrem o pedido com o chalé já escolhido. #}
+<section class="acoes-do-chale">
+  {% if not sessao_usuario %}
+  <p class="convite-para-reservar">
+    Para reservar, entre na sua conta ou crie uma. É rápido, e o valor
+    aparece logo depois.
+  </p>
+  <p class="acao-chale">
+    <a class="botao" href="{{ url_for('auth.login') }}">Entrar</a>
+    <a class="botao botao--secundario" href="{{ url_for('publico.criar_conta') }}">Criar conta</a>
+  </p>
+  <p class="nota-campo">
+    Ou <a href="{{ url_for('publico.disponibilidade', chale=chale.id) }}">consulte as datas</a>
+    sem compromisso.
+  </p>
+  {% elif tem_perfil('hospede') %}
+  <p class="acao-chale">
+    <a class="botao" href="{{ url_for('reservas.pedir', chale=chale.id) }}">Reservar este chalé</a>
+  </p>
+  {% else %}
+  <p class="acao-chale">
+    <a class="botao" href="{{ url_for('reservas.nova') }}">Registrar reserva</a>
+  </p>
+  {% endif %}
+</section>
+
+<p class="voltar acoes-de-navegacao">
+  <a class="botao botao--secundario" href="{{ url_for('publico.inicio') }}">Ver todos os chalés</a>
+</p>
+{% endblock %}

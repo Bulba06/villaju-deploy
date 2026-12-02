@@ -1,0 +1,150 @@
+{% extends "publico/base.html" %}
+{% block titulo %}{{ hospedaria.titulo_curto }}{% endblock %}
+
+{% block conteudo %}
+
+{# ---------------------------------------------------------------------
+   Banner
+
+   Bloco 18e (21/11, pedido do Dimas): o logo da pousada ao lado do
+   nome. `alt` vazio porque o nome está escrito no título logo ao lado —
+   o leitor de tela o leria duas vezes.
+   --------------------------------------------------------------------- #}
+<section class="banner">
+  {# 22/11 (Dimas): só o logo, maior. O nome continua sendo o título da
+     página — para o leitor de tela e o buscador —, mas fora da vista: o
+     logo já o escreve. Pelo mesmo motivo o logo deixa de ter `alt` vazio:
+     agora ele É o texto do banner, com o nome e o lema. #}
+  <h1 class="apenas-leitor">{{ hospedaria.nome }}</h1>
+  <img class="banner__logo"
+       src="{{ url_for('static', filename='img/marca/villaju-logo.jpg') }}"
+       alt="{{ hospedaria.nome }} — {{ hospedaria.lema }} {{ hospedaria.lema_complemento }}"
+       width="1254" height="1254">
+</section>
+
+<section class="apresentacao">
+  <p>{{ hospedaria.apresentacao }}</p>
+
+  {# Bloco 18e: as fotos da pousada, uma de cada vez.
+
+     Só CSS — o sistema não tem JavaScript. A troca é uma animação de
+     opacidade com um atraso por foto (`villaju.css`, "Apresentação de
+     fotos"). Para quando a caixa "Pausar
+     fotos" está marcada: conteúdo que se move sozinho por mais de cinco
+     segundos precisa de um jeito de parar (WCAG 2.2.2). Quem pediu ao
+     sistema menos movimento vê só a primeira foto, parada.
+
+     A caixa vem ANTES da lista no HTML porque o seletor `:checked ~` só
+     alcança irmãos seguintes; na tela, a lista é posta antes por `order`.
+     Só a primeira foto é carregada de imediato; as outras, quando a
+     página chega perto delas. #}
+  <div class="fotos-da-pousada">
+    <input type="checkbox" id="pausar-fotos" class="fotos-da-pousada__pausa">
+    <label for="pausar-fotos">Pausar fotos</label>
+    <ul class="fotos-da-pousada__lista" aria-label="Fotos da pousada">
+      {% for arquivo, descricao in fotos %}
+      <li><img src="{{ url_for('static', filename='img/inicio/' ~ arquivo) }}"
+               alt="{{ descricao }}" width="1280" height="853"
+               {%- if not loop.first %} loading="lazy"{% endif %}></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {# A chamada principal da face pública.
+
+     Consultar disponibilidade vem antes de criar conta, e não depois: é
+     o que o visitante quer saber primeiro, e é o que dá motivo para se
+     cadastrar. Quem descobre que a data está livre tem razão para criar
+     conta; quem é convidado a criar conta antes de saber se há vaga não
+     tem razão nenhuma. #}
+  <p class="acao-chale">
+    <a class="botao" href="{{ url_for('publico.disponibilidade') }}">
+      Consultar disponibilidade
+    </a>
+  </p>
+  <p class="nota-campo">
+    Sem cadastro e sem compromisso. Os valores aparecem depois do
+    cadastro, na tela de reserva.
+  </p>
+</section>
+
+{# ---------------------------------------------------------------------
+   Os chalés
+
+   Vêm de `chale_repo.listar(apenas_ativos=True)`. Chalé desativado não
+   aparece: a desativação é como a hospedaria tira um chalé de operação, e
+   anunciá-lo produziria pedido que a recepção teria de recusar.
+   --------------------------------------------------------------------- #}
+<section id="chales">
+  <h2>Os chalés</h2>
+
+  {% if chales %}
+  <p class="subtitulo">
+    {{ chales|length }} chalé{{ 's' if chales|length != 1 }},
+    todos para até {{ chales[0].capacidade }} pessoas.
+  </p>
+
+  {% for chale in chales %}
+  <article class="cartao-chale">
+    {# A imagem É o link para a página do chalé, desde o Bloco 13.
+
+       É o que a pessoa olha primeiro num cartão; obrigá-la a procurar um
+       botão ao lado para chegar ao mesmo lugar era ruído. O botão
+       "Solicitar reserva" saiu daqui e passou a ser da página do chalé,
+       onde há o que ver antes de pedir.
+
+       A faixa de cor substitui a fotografia enquanto ela não chega, e a
+       cor vem por classe e não por atributo `style=`: a política de
+       conteúdo bloqueia estilo embutido. #}
+    <a class="foto-provisoria foto-provisoria--{{ chale.cor_provisoria }}"
+       href="{{ url_for('publico.chale', apelido=chale.apelido) }}">
+      <span>{{ chale.nome }}</span>
+    </a>
+
+    <div class="dados-chale">
+      <h3>{{ chale.nome }}</h3>
+      <p>{{ chale.descricao }}</p>
+
+      <dl>
+        <dt>Capacidade</dt>
+        <dd>até {{ chale.capacidade }} pessoas</dd>
+
+        <dt>Camas</dt>
+        <dd>{{ chale.configuracao_camas }}</dd>
+
+        <dt>Comodidades</dt>
+        <dd>{{ chale.comodidades }}</dd>
+      </dl>
+
+      {# O botão leva ao formulário com este chalé já selecionado: o
+         visitante escolhe clicando no que está vendo, em vez de procurar
+         o nome outra vez numa lista. Não cria reserva — grava um pedido
+         que a recepção confirma. #}
+      {# O botão "Solicitar reserva" saiu no Bloco 13 e passou a ser da
+         página do chalé. Bloco 17c (21/11, pedido do Dimas): o link de
+         texto que ficou virou botão contornado — secundário, porque a
+         imagem acima já leva ao mesmo lugar. #}
+      <p class="acao-chale">
+        <a class="botao botao--secundario" href="{{ url_for('publico.chale', apelido=chale.apelido) }}">
+          Ver fotos e detalhes do {{ chale.nome }}
+        </a>
+      </p>
+    </div>
+  </article>
+  {% endfor %}
+
+  {% elif not banco_disponivel %}
+  {# Degradação deliberada: a apresentação acima e a localização no
+     rodapé são texto fixo e continuam valendo. Só a lista de chalés depende do banco. #}
+  <p>Não foi possível carregar a lista de chalés neste momento.
+     Entre em contato pelos dados abaixo.</p>
+  {% else %}
+  <p>Nenhum chalé disponível no momento.</p>
+  {% endif %}
+</section>
+
+{# O regulamento ganhou página própria (/regulamento) e a localização foi
+   para o rodapé, em 20/11, a pedido do Dimas: a inicial fica com a
+   apresentação e os chalés. #}
+
+{% endblock %}

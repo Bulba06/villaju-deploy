@@ -1,0 +1,19 @@
+# Ambiente virtual
+venv/
+
+# Configuracao com segredos (nunca versionar)
+.env
+
+# Certificados TLS locais
+certs/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Instancias locais (emails em modo arquivo, etc.)
+instance/
+
+# IDE
+.vscode/
+.idea/

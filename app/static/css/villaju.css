@@ -1,0 +1,1677 @@
+/* VillaJu — estilo mínimo.
+ *
+ * Sem framework e sem trabalho de design, por decisão do grupo: a Entrega
+ * 2 é avaliada pelo funcionamento. O que está aqui cobre apenas
+ * legibilidade — espaçamento de formulário, borda de tabela e largura de
+ * leitura. A identidade visual entra em etapa posterior.
+ *
+ * Nenhuma fonte externa é carregada: a política de conteúdo da aplicação
+ * só permite recursos da própria origem, e buscar fonte de outro servidor
+ * também informaria a esse servidor quem acessou o sistema e quando.
+ */
+
+/* =====================================================================
+ * A PALETA — Bloco 18g (22/11, decisão do Dimas)
+ *
+ * As cores do sistema vêm do logo: o verde-oliva das letras, o creme do
+ * fundo e o terracota do lema. Antes, o verde frio #2f3e34 estava escrito
+ * à mão 29 vezes, e o sistema tinha outra temperatura que o logo.
+ *
+ * Toda cor da identidade mora AQUI. Trocar a paleta é mexer nestas
+ * linhas. `test_paleta.py` calcula o contraste de cada par texto/fundo
+ * (WCAG AA: 4,5:1 para texto, 3:1 para borda de campo e foco).
+ *
+ * Ficam de fora, de propósito, as cores de SIGNIFICADO: o vermelho de
+ * erro e de perigo, o verde de "feito" e o âmbar de "aguardando".
+ * Cor de estado não é cor de marca — o terracota é parecido demais com
+ * vermelho para servir de "cancelar".
+ * ===================================================================== */
+:root {
+  /* O verde-oliva do logo, como está nele. */
+  --oliva-do-logo: #5e5835;
+
+  /* Os tons da interface: barra e botões no MESMO tom (22/11, pedido do
+   * Dimas). Duas variáveis com o mesmo valor porque os papéis podem
+   * divergir depois sem caçar usos.
+   *
+   * 23/11: o oliva fechado (#403b24) deu lugar a um marrom de madeira,
+   * a imbuia, escolhida pelo Dimas entre quatro tons numa prévia. O
+   * hover é 12% mais claro e o clique 25% mais escuro, ambos calculados.
+   * Contraste com o texto branco: 11,9:1 (botão), 8,2:1 (hover), 14,4:1
+   * (clique). */
+  --marca-escura: #4a3222;    /* barra e rodapé: imbuia */
+  --marca: #4a3222;           /* botões, bordas fortes, links */
+  --marca-clara: #604b3d;     /* hover do botão principal */
+  --marca-clique: #38261a;    /* clique: mais escuro que o botão */
+  --marca-suave: #6b6448;     /* texto de apoio esverdeado */
+
+  /* O creme do logo e os neutros quentes */
+  --creme: #f6e8d7;           /* banner, Entrar/Sair, hover secundário */
+  --fundo: #fbf6ef;           /* fundo da página */
+  --areia: #e6dccd;           /* bordas, divisórias, selos */
+  --areia-suave: #f3ece2;     /* fundos suaves */
+  --borda-campo: #8c8270;     /* borda dos campos: 3:1 (WCAG 1.4.11) */
+  --texto-suave: #5f584d;     /* notas e legendas */
+
+  /* O terracota do logo */
+  --terracota: #c1723c;       /* decoração: pontos, bordas de destaque */
+  --terracota-texto: #96582e; /* terracota para TEXTO: 4,5:1 */
+  --foco: #96582e;            /* contorno de foco: 3:1 (WCAG 2.4.13) */
+
+  /* Links de texto */
+  --link: var(--marca);
+  --link-visitado: var(--terracota-texto);
+
+  /* Blocos de cor dos chalés, até as fotos chegarem: 12 tons terrosos,
+   * todos com 4,5:1 ou mais para o nome em branco. */
+  --chale-1: var(--oliva-do-logo);
+  --chale-2: #96582e;
+  --chale-3: #7a6a3f;
+  --chale-4: #6f7a4f;
+  --chale-5: #8a6d4b;
+  --chale-6: #7b5a3c;
+  --chale-7: #5d6b4f;
+  --chale-8: #9a5d36;
+  --chale-9: #6e5a46;
+  --chale-10: #4f5a3a;
+  --chale-11: #8b5e4a;
+  --chale-12: #66603f;
+}
+
+/* Links de texto no conteúdo: só os sem classe, para não alcançar botão,
+ * barra nem bloco de cor (que é link com texto branco). Antes, ficavam com
+ * o azul e o roxo do navegador — o único elemento sem paleta nenhuma. */
+main a:not([class]) { color: var(--link); }
+main a:not([class]):visited { color: var(--link-visitado); }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  margin: 0;
+  color: #1a1a1a;
+  background: var(--fundo);
+}
+
+main {
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* A `main` da área autenticada também é a coluna, desde 13/11. O
+ * `max-width: 44rem` saiu: ele competia com a largura da coluna, que é o
+ * mesmo erro que desalinhou a face pública. */
+main.coluna-central {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+
+.subtitulo { color: var(--texto-suave); margin-top: 0; }
+
+/* Barra superior da área autenticada.
+ *
+ * Desde 13/11 ela é uma faixa de largura inteira com o conteúdo dentro
+ * da mesma coluna do corpo — exatamente como o cabeçalho da face
+ * pública. Antes, a marca encostava na borda esquerda da janela e a
+ * identificação na direita, enquanto o conteúdo ficava centralizado no
+ * meio: três alinhamentos diferentes na mesma tela. */
+.barra {
+  display: block;
+  padding: 0.75rem 0;
+  background: var(--marca-escura);
+  color: #fff;
+}
+
+.barra .coluna-central {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* O `gap` da `.barra` separa os filhos diretos dela — marca, nav,
+ * identificação e o formulário de saída. Não alcança os links dentro do
+ * `nav`, que ficavam separados apenas pelo espaço do HTML e se
+ * amontoavam à medida que telas novas entravam na navegação.
+ *
+ * O cabeçalho da face pública já tinha este tratamento; o interno não. */
+.barra nav {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.barra a { color: #fff; }
+
+/* A marca da barra interna virou link para a vitrine, e precisa continuar
+ * parecendo marca: sem sublinhado e em negrito, como era quando ainda era
+ * um `<strong>`. */
+.barra .marca {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+.barra .identificacao { margin-left: auto; font-size: 0.9rem; }
+.barra form { margin: 0; }
+
+/* O botão de sair, irmão do "Entrar" da face pública.
+ *
+ * Era um botão comum, e herdava `margin-top: 1rem` da regra genérica de
+ * `button` — a que existe para afastar o botão de envio do último campo
+ * de um formulário. Numa barra de navegação isso o empurrava para baixo
+ * da linha, desalinhado de tudo o mais.
+ *
+ * Mesma aparência do "Entrar" porque são a mesma coisa vista dos dois
+ * lados: a ação de atravessar a porta. Quem reconhece um reconhece o
+ * outro. */
+.barra .sair {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: var(--creme);
+  color: var(--marca-escura);
+  border: 1px solid var(--creme);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+/* A identificação deixa de empurrar sozinha: o par identificação + sair
+ * é que vai para a direita, junto. */
+.barra .identificacao { margin-left: auto; }
+.barra .identificacao + form { margin-left: 0.75rem; }
+
+/* Formulários */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  max-width: 22rem;
+  gap: 0.25rem;
+}
+
+label { margin-top: 0.75rem; font-weight: 600; }
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 3px;
+  font: inherit;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--marca);
+  border-radius: 3px;
+  background: var(--marca);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Tabelas */
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--areia); padding: 0.4rem 0.6rem; text-align: left; }
+th { background: var(--areia-suave); }
+
+/* Avisos */
+/* A caixa tem a largura do PRÓPRIO TEXTO, e não da coluna.
+ *
+ * Antes ela ocupava a coluna inteira (60% da janela), enquanto o
+ * formulário logo abaixo para em 22rem: na tela do pedido, o aviso "O
+ * chalé Embaré recebe até 4 pessoas" se estendia muito além do formulário
+ * a que se referia. Com `fit-content`, frase curta vira caixa curta,
+ * alinhada à esquerda com o resto; frase longa quebra na largura da
+ * coluna, pelo `max-width`. Vale para os 16 moldes que desenham aviso. */
+.aviso {
+  padding: 0.6rem 0.8rem;
+  border-radius: 3px;
+  border: 1px solid;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.aviso-erro { background: #fdecea; border-color: #e0b4b0; color: #7a2520; }
+.aviso-sucesso { background: #eaf5ec; border-color: #b4d6bd; color: #1f5130; }
+
+/* Formulário de ação dentro de célula de tabela: um botão só, em linha */
+.acao { display: inline; margin: 0; }
+.acao button { margin: 0 0 0 0.5rem; padding: 0.2rem 0.5rem; font-size: 0.9rem; }
+
+/* ---------------------------------------------------------------------
+ * Face pública
+ *
+ * Mesma disciplina do resto: sem framework, sem fonte externa, sem
+ * JavaScript. O que está aqui resolve leitura em tela estreita e dá à
+ * vitrine uma largura maior que a da área interna, porque ela mostra
+ * cartões lado a lado e não formulários.
+ * ------------------------------------------------------------------- */
+
+/* A largura da face pública vive em `.coluna-central`, e só lá.
+ *
+ * Aqui havia `max-width: 56rem`, da Etapa 4 — uma SEGUNDA regra
+ * disputando a mesma medida, e foi um teste escrito no Bloco 13 que a
+ * encontrou ainda de pé depois de a coluna existir. */
+
+.cabecalho-publico {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.25rem;
+  background: var(--marca-escura);
+  color: #fff;
+}
+
+.cabecalho-publico .marca {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.cabecalho-publico nav { display: flex; gap: 1rem; }
+.cabecalho-publico nav a { color: var(--creme); }
+
+/* Empurra o acesso da equipe para a direita: é link de serviço, não
+   chamada para o visitante. */
+.cabecalho-publico .area-equipe {
+  margin-left: auto;
+  color: var(--creme);
+  font-size: 0.9rem;
+}
+
+/* O banner da página inicial: só o logo (22/11, escolha do Dimas).
+ *
+ * Cinco versões até aqui — faixa verde com título (Bloco 13), logo ao
+ * lado do nome (18e), fundo branco (18f), fundo creme com o lema em texto
+ * (18d) e, por fim, só o logo, que já escreve o nome e o lema com a
+ * tipografia dele. A história está em `docs/etapa5.md`, 19g.
+ *
+ * O fundo é o creme do próprio logo: os cantos do arquivo têm a mesma cor,
+ * e o logo se funde ao banner. O nome continua sendo o `<h1>` da página,
+ * fora da vista (inicio.html).
+ *
+ * 23/11, pedido do Dimas: o banner ocupa a primeira tela, sobrando só a
+ * frase de apresentação logo abaixo; as fotos aparecem ao rolar. As 12rem
+ * descontadas são a barra (~4rem), o respiro da `main` e do banner (3rem)
+ * e a frase (~5rem). O logo vai até 627 px: a cópia publicada tem 1254,
+ * o original inteiro, e tela de alta densidade usa 2 pixels por ponto —
+ * maior que isso, ficaria borrado. Em tela baixa, encolhe com a altura.
+ * `vh` antes de `svh`: navegador sem `svh` fica com o primeiro. */
+.banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--creme);
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  min-height: calc(100vh - 12rem);
+  min-height: calc(100svh - 12rem);
+}
+.banner__logo {
+  display: block;
+  width: min(100%, 627px, calc(100vh - 14rem));
+  width: min(100%, 627px, calc(100svh - 14rem));
+  height: auto;
+  max-width: 100%;
+}
+
+/* No celular, a largura manda: um banner da altura da tela deixaria o
+ * logo pequeno no meio de muito creme. */
+@media (max-width: 40rem) {
+  .banner { min-height: 0; }
+}
+
+.apresentacao p { font-size: 1.05rem; }
+
+.cartao-chale {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  border: 1px solid var(--areia);
+  border-radius: 6px;
+  background: #fff;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Bloco de cor no lugar da fotografia, enquanto o material da parceira
+   não chega. Declarado como provisório no template. */
+/* A imagem ocupa quase metade do cartão.
+ *
+ * Era `13rem` de largura fixa — cerca de 18% do cartão na coluna de 60%,
+ * o que fazia a fotografia parecer uma miniatura ao lado de um bloco de
+ * texto. Numa página cujo propósito é divulgar os chalés, a imagem é o
+ * conteúdo e o texto é o apoio.
+ *
+ * Em porcentagem e não em rem, para que a proporção se mantenha quando a
+ * coluna mudar de largura — e ela já mudou duas vezes neste bloco.
+ *
+ * `aspect-ratio` no lugar de altura fixa: a altura passa a acompanhar a
+ * largura, e a fotografia definitiva entra sem ficar achatada nem
+ * esticada. Quando as imagens chegarem, `object-fit: cover` recorta o
+ * excedente em vez de deformar. */
+.foto-provisoria {
+  flex: 0 0 45%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Em tela estreita o cartão empilha, e a imagem ocupa a largura toda. */
+@media (max-width: 48rem) {
+  .foto-provisoria { flex: 1 1 100%; }
+}
+
+.dados-chale { flex: 1 1 18rem; }
+.dados-chale h3 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+
+.dados-chale dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+}
+
+.dados-chale dt { font-weight: 600; color: #444; }
+.dados-chale dd { margin: 0; }
+
+.rodape-publico {
+  border-top: 1px solid var(--areia);
+  margin-top: 2rem;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.rodape-publico .aviso-academico { color: var(--texto-suave); font-size: 0.82rem; }
+.rodape-publico .rodape-regiao { font-size: 0.88rem; color: var(--texto-suave); }
+
+/* As cinco faixas provisórias, uma por chalé.
+ *
+ * Como classes, e não como atributo `style=` no template: a política de
+ * conteúdo da aplicação declara `style-src 'self'`, sem `unsafe-inline`.
+ * A primeira versão escrevia a cor direto no HTML e o navegador a
+ * bloqueou — os blocos apareciam vazios. Afrouxar a política para
+ * resolver um detalhe decorativo enfraqueceria a defesa contra XSS em
+ * todo o sistema. */
+.foto-provisoria--1 { background: var(--chale-1); }
+.foto-provisoria--2 { background: var(--chale-2); }
+.foto-provisoria--3 { background: var(--chale-3); }
+.foto-provisoria--4 { background: var(--chale-4); }
+.foto-provisoria--5 { background: var(--chale-5); }
+
+/* Cartão da tela de entrada.
+ *
+ * O formulário tem 22rem e a `main` tem 44rem: sem este invólucro, ele
+ * encostava na borda esquerda do bloco centralizado e a tela parecia
+ * deslocada numa janela larga. Centralizar o cartão resolve, e o
+ * formulário dentro dele ocupa a largura inteira. */
+/* Centralização nos dois eixos.
+ *
+ * Horizontal, pelo `auto` nas laterais. Vertical, pelo flex na `main`:
+ * sem ele o cartão ficava colado no topo de uma janela alta, com toda a
+ * página vazia abaixo. `min-height: 100vh` com `box-sizing: border-box`
+ * para que o preenchimento da `main` não force rolagem. */
+body.entrada main {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cartao-entrada {
+  width: 22rem;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.cartao-entrada .formulario { max-width: none; }
+
+.cartao-entrada .voltar {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
+
+/* Botão de ação em link. Precisa parecer botão para quem olha e
+ * continuar sendo link para quem navega por teclado ou leitor de tela. */
+.botao {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--marca);
+  color: #fff;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Respiro antes e depois do botão de chamada. O `margin-bottom` é o que
+ * separa o botão da nota que o explica — ver o comentário da
+ * `.nota-campo`. */
+.acao-chale { margin: 1.5rem 0 0.25rem; }
+
+.formulario textarea {
+  font: inherit;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 3px;
+}
+
+/* Campo-armadilha.
+ *
+ * Fora da tela, e não `display: none`. A diferença: `display: none` é o
+ * que um robô mais experiente procura justamente para evitar a armadilha,
+ * enquanto um campo posicionado fora da área visível continua sendo, para
+ * ele, um campo de texto comum.
+ *
+ * Quem não enxerga a tela é protegido pelos atributos do HTML —
+ * aria-hidden, tabindex e autocomplete —, não por esta regra. */
+.armadilha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Caixa de saída, em modo arquivo. */
+.mensagem-enviada {
+  border: 1px solid var(--areia);
+  border-radius: 6px;
+  background: #fff;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.corpo-mensagem {
+  background: var(--areia-suave);
+  border: 1px solid var(--areia);
+  border-radius: 4px;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.86rem;
+  margin: 0.75rem 0 0;
+}
+
+/* Nota explicativa sob um campo de formulário.
+ *
+ * Existe porque duas decisões do cadastro precisam ser ditas na tela e
+ * não só no código: que o e-mail é também o acesso, e que a senha não
+ * exige maiúscula nem símbolo. Sem a explicação, a segunda parece
+ * descuido em vez de escolha.
+ *
+ * `margin-top` negativo para encostar na caixa a que se refere, que o
+ * `gap` do formulário afastaria. */
+.nota-campo {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  line-height: 1.35;
+}
+
+/* A margem negativa fica SÓ depois de um campo de formulário.
+ *
+ * Ela nasceu para encostar a explicação na caixa a que se refere, que o
+ * `gap` do formulário afastaria. Mas a regra valia para toda `.nota-campo`
+ * da folha — e, aplicada depois de um BOTÃO, grudava o texto nele.
+ *
+ * Foi o que apareceu em dois lugares: embaixo de "Consultar
+ * disponibilidade", na página inicial, e de "Solicitar reserva", na
+ * página do chalé. O mesmo defeito, com duas aparências.
+ *
+ * O seletor de irmão adjacente devolve o comportamento a quem ele foi
+ * escrito para servir, e deixa o resto com espaçamento normal. */
+input + .nota-campo,
+select + .nota-campo,
+textarea + .nota-campo {
+  margin-top: -0.1rem;
+}
+
+/* Lista dos chalés livres, na consulta de disponibilidade.
+ *
+ * Sem marcador e com espaçamento maior: são no máximo quatro itens, cada
+ * um um link para repetir a consulta já com aquele chalé escolhido. Como
+ * marcador de lista, pareceriam texto corrido; como blocos, parecem o
+ * que são — alternativas para clicar. */
+.lista-livres {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.lista-livres li {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  background: #fff;
+  border: 1px solid var(--areia);
+  border-radius: 4px;
+}
+
+/* =======================================================================
+ * A COLUNA CENTRAL — Bloco 13
+ *
+ * Setenta por cento da largura, com quinze de folga de cada lado. Vale
+ * para o conteúdo E para o cabeçalho: sem ela, os links do menu
+ * encostavam na borda da janela enquanto o texto ficava centralizado, e
+ * as duas coisas pareciam de páginas diferentes.
+ *
+ * O fundo do cabeçalho continua ocupando a largura inteira — é uma faixa
+ * que atravessa a tela. O que se alinha é o conteúdo dentro dela.
+ *
+ * `max-width` em rem além da porcentagem: numa tela de 27 polegadas, 70%
+ * dá uma linha de texto larga demais para ler sem perder a posição. A
+ * tipografia tem um limite útil que a porcentagem sozinha ignora.
+ *
+ * Em tela estreita a porcentagem é abandonada: 70% de um telefone deixa
+ * 15% de margem de cada lado para uma coluna que já é estreita. Abaixo de
+ * 60rem a coluna passa a ocupar a largura menos uma calha fixa.
+ * ===================================================================== */
+.coluna-central {
+  width: 60%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 60rem) {
+  .coluna-central {
+    width: auto;
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+}
+
+/* A `main` da face pública passa a ser a coluna.
+ *
+ * **O `max-width` saiu daqui E da coluna**, e o motivo é um defeito que
+ * só apareceu na tela: `body.publico main` é um seletor mais específico
+ * que `.coluna-central`, então o `max-width: none` daqui vencia o
+ * `max-width: 64rem` de lá. O resultado era a `main` com 70% da janela e
+ * o cabeçalho travado em 64rem — **as duas colunas desalinhadas**, com o
+ * menu começando 155 pixels à direita do conteúdo.
+ *
+ * Duas regras disputando a mesma medida é o erro; a correção é haver uma
+ * só. A largura agora vive inteiramente em `.coluna-central`, e aqui
+ * ficou apenas o que é desta face: zerar o preenchimento lateral, que a
+ * coluna já resolve pela margem.
+ *
+ * Sem teto em rem, por decisão de 13/11: a medida pedida é 60% com 20%
+ * de folga de cada lado, e um teto a quebraria em tela larga — que é
+ * justamente onde ele serviria para limitar a linha de texto. A escolha
+ * foi a proporção exata. */
+body.publico main {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* O cabeçalho vira uma faixa de largura inteira com a coluna dentro. */
+.cabecalho-publico {
+  display: block;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cabecalho-publico .coluna-central {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Botão "Entrar" no cabeçalho.
+ *
+ * Era um link discreto chamado "Área da equipe". Duas mudanças no Bloco
+ * 13, e as duas têm razão.
+ *
+ * O nome: "área da equipe" descreve o DESTINO para quem já trabalha lá;
+ * "Entrar" descreve a AÇÃO, e serve tanto para a recepção quanto para o
+ * hóspede que acabou de criar conta — que antes não tinha por onde
+ * entrar sem adivinhar que o link era para ele.
+ *
+ * A forma: botão e não link, porque desde o autocadastro existir, entrar
+ * deixou de ser serviço interno e passou a ser uma das ações principais
+ * da face pública. */
+.cabecalho-publico .entrar {
+  margin-left: auto;
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  background: var(--creme);
+  color: var(--marca-escura);
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* =======================================================================
+ * A GALERIA DO CHALÉ — Bloco 10
+ * ===================================================================== */
+.migalha {
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+  margin: 0 0 0.5rem;
+}
+
+/* A imagem grande da galeria.
+ *
+ * Era `22rem` de altura fixa. Com a coluna em 60% de uma tela larga, a
+ * caixa ficava com mais de três vezes mais largura do que altura — uma
+ * fatia, não uma fotografia. Qualquer imagem real entraria achatada.
+ *
+ * `aspect-ratio: 3 / 2` é a proporção da maioria das câmeras, inclusive
+ * a de telefone na orientação deitada, e é o que faz a caixa ter a forma
+ * da imagem que vai ocupá-la.
+ *
+ * `max-height: 60vh` para que ela caiba na tela: uma imagem de galeria
+ * que obrigue a rolar para ser vista inteira perde o propósito, e as
+ * miniaturas abaixo dela ficariam fora de vista.
+ *
+ * `min-height` para o caso oposto, de janela baixa, em que 60vh seria
+ * pequeno demais para distinguir o que está na foto. */
+.galeria-grande {
+  aspect-ratio: 3 / 2;
+  max-height: 60vh;
+  min-height: 18rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.galeria-miniaturas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.6rem;
+}
+
+/* As miniaturas usam a MESMA proporção da imagem grande, para que o
+ * recorte que a pessoa vê na miniatura seja o que ela encontra ao
+ * ampliar. Proporções diferentes entre as duas mostram enquadramentos
+ * diferentes da mesma foto. */
+.miniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  border: 3px solid transparent;
+}
+
+/* A que está em exibição é marcada por borda, e não só por cor: a cor
+ * sozinha não é distinguível por quem não diferencia cores. */
+.miniatura--atual {
+  border-color: #1a1a1a;
+  cursor: default;
+}
+
+.rotulo-miniatura { font-size: 1.1rem; }
+
+/* Texto que só o leitor de tela anuncia. Fora da tela, e não
+ * `display: none` — o segundo é ignorado por leitor de tela, que é
+ * justamente quem precisa deste texto. */
+.apenas-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dados-do-chale dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0;
+}
+
+.dados-do-chale dt { font-weight: 600; color: #444; }
+.dados-do-chale dd { margin: 0; }
+
+.acoes-do-chale { margin-top: 2.5rem; }
+
+/* As amostras provisórias.
+ *
+ * Doze cores, e não cinco: cada chalé tem cinco lugares de foto, e a
+ * escolha é por `(chale, posição)`. Com cinco cores, a foto 1 de todos os
+ * chalés teria a mesma, e clicar numa miniatura pareceria não mudar
+ * nada — o que atrapalha justamente quem está conferindo se o link
+ * funciona.
+ *
+ * Como classe, nunca como atributo `style=`: a política de conteúdo
+ * declara `style-src 'self'` sem `unsafe-inline`. */
+.amostra--1  { background: var(--chale-1); }
+.amostra--2  { background: var(--chale-2); }
+.amostra--3  { background: var(--chale-3); }
+.amostra--4  { background: var(--chale-4); }
+.amostra--5  { background: var(--chale-5); }
+.amostra--6  { background: var(--chale-6); }
+.amostra--7  { background: var(--chale-7); }
+.amostra--8  { background: var(--chale-8); }
+.amostra--9  { background: var(--chale-9); }
+.amostra--10 { background: var(--chale-10); }
+.amostra--11 { background: var(--chale-11); }
+.amostra--12 { background: var(--chale-12); }
+
+/* A fotografia do cartão da vitrine virou link para a página do chalé.
+ * Precisa parecer clicável sem deixar de ser um bloco de cor. */
+a.foto-provisoria {
+  text-decoration: none;
+  border: 3px solid transparent;
+}
+
+a.foto-provisoria:hover,
+a.foto-provisoria:focus {
+  border-color: #1a1a1a;
+}
+
+/* =======================================================================
+ * AVISO QUE SOME SOZINHO — Bloco 13
+ *
+ * Três segundos, por animação de CSS e sem JavaScript. A animação roda
+ * uma vez, com atraso, e `forwards` mantém o estado final.
+ *
+ * `visibility` junto da opacidade, e não só a opacidade: um elemento
+ * apenas transparente continua ocupando espaço e continua sendo lido por
+ * leitor de tela, o que seria o pior dos dois mundos — invisível para
+ * quem vê e presente para quem não vê.
+ *
+ * **Só o aviso de sucesso some.** O de erro fica, e a diferença é
+ * deliberada: quem acabou de errar a senha está digitando de novo
+ * enquanto lê, e uma mensagem que desaparece em três segundos some
+ * justamente durante a releitura. O critério 2.2.1 das WCAG trata disso
+ * — limite de tempo precisa ser ajustável —, e uma mensagem de erro
+ * temporizada é o exemplo clássico.
+ *
+ * Quem prefere movimento reduzido não vê animação nenhuma: a mensagem
+ * simplesmente fica. É o que `prefers-reduced-motion` pede, e some com
+ * a animação em vez de acelerá-la.
+ * ===================================================================== */
+@keyframes sumir-devagar {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.aviso-temporario {
+  animation: sumir-devagar 0.4s ease-in 3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-temporario { animation: none; }
+}
+
+/* A faixa de avisos da tela de entrada, abaixo do formulário. */
+.cartao-entrada .avisos { margin-top: 1rem; }
+
+/* Lista de dados do perfil do hóspede. Mesma grade das outras listas de
+ * definição do sistema, para que a leitura seja a mesma em toda tela. */
+.dados-do-perfil {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.dados-do-perfil dt { font-weight: 600; color: #444; }
+.dados-do-perfil dd { margin: 0; }
+
+
+/* ---------------------------------------------------------------------
+ * Etapa 5, Bloco 7 — o card da reserva e o pedido
+ * ------------------------------------------------------------------- */
+
+.cartao-reserva {
+  border: 1px solid var(--areia);
+  border-left: 5px solid var(--marca);
+  border-radius: 4px;
+  background: #fff;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.cartao-reserva h3 { margin: 0; font-size: 1.15rem; }
+.cartao-reserva__periodo { margin: 0.25rem 0 0.75rem; color: var(--texto-suave); font-size: 0.92rem; }
+.cartao-reserva__estado { margin: 0.75rem 0; }
+
+/* A cor da borda diz o estado antes da leitura: âmbar quando falta uma
+ * ação do hóspede, azul quando a vez é da equipe, verde quando está tudo
+ * certo. O texto continua dizendo a mesma coisa — cor sozinha não chega
+ * a quem não a distingue. */
+.cartao-reserva--aguardando_pix,
+.cartao-reserva--aguardando_restante { border-left-color: #b7791f; }
+.cartao-reserva--pix_em_conferencia,
+.cartao-reserva--restante_em_conferencia { border-left-color: #2b6cb0; }
+.cartao-reserva--prazo_vencido,
+.cartao-reserva--restante_vencido { border-left-color: #a33; }
+
+.cartao-reserva__pix {
+  background: var(--areia-suave);
+  border-radius: 3px;
+  padding: 0.5rem 0.75rem;
+}
+.cartao-reserva__pix p { margin: 0.25rem 0; }
+
+.chave-pix {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.cartao-reserva__prazo { font-size: 1.02rem; }
+
+.cartao-reserva__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.cartao-reserva__acoes form { margin: 0; }
+.cartao-reserva__acoes button { margin-top: 0.25rem; }
+
+button.secundario {
+  background: #fff;
+  color: var(--marca);
+}
+
+.resumo-do-pedido dl,
+.regulamento { margin: 0.5rem 0 1rem; }
+.resumo-do-pedido dt,
+.regulamento dt { font-weight: 600; margin-top: 0.75rem; }
+.resumo-do-pedido dd,
+.regulamento dd { margin: 0.15rem 0 0; }
+.sem-devolucao { color: #7a2520; }
+
+.aceite {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.aceite input { margin-top: 0.3rem; }
+
+
+/* --- Etapa 5, Bloco 15: o pedido em quatro passos ----------------------
+ *
+ * Os botões de pessoas são `radio` de verdade, com o círculo escondido e
+ * o rótulo desenhado como botão. Sem JavaScript: o navegador marca, o
+ * teclado navega com as setas, e o leitor de tela anuncia "1 de 4". */
+
+.passos-do-pedido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--marca-suave);
+  counter-reset: passo;
+}
+.passos-do-pedido li { counter-increment: passo; }
+.passos-do-pedido li::before { content: counter(passo) ". "; }
+.passos-do-pedido li[aria-current="step"] {
+  color: var(--marca);
+  font-weight: 700;
+}
+.passos-do-pedido li.feito { text-decoration: line-through; }
+
+.escolha-feita { font-weight: 600; }
+
+.botoes-de-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+.botoes-de-pessoas legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+.botoes-de-pessoas input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.botoes-de-pessoas label {
+  margin: 0;
+  min-width: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  text-align: center;
+  border: 1px solid var(--marca);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--marca);
+  cursor: pointer;
+}
+.botoes-de-pessoas input[type="radio"]:checked + label {
+  background: var(--marca);
+  color: #fff;
+}
+.botoes-de-pessoas input[type="radio"]:focus-visible + label {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+fieldset.acompanhante {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--areia);
+  border-radius: 0.4rem;
+  padding: 0.5rem 1rem 1rem;
+  margin: 0.75rem 0 0;
+}
+fieldset.acompanhante legend { font-weight: 700; padding: 0 0.25rem; }
+.caixa {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 400;
+}
+
+.lista-de-hospedes { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.cartao-reserva__hospedes { margin: 0.5rem 0; }
+.cartao-reserva__hospedes ol { margin: 0.25rem 0 0; padding-left: 1.5rem; }
+
+/* --- Etapa 5, Bloco 8: os cards da equipe e o controle do ano ---------- */
+
+.cartao-equipe--urgencia-1 { border-left: 6px solid var(--terracota); }
+.cartao-equipe--urgencia-2 { border-left: 6px solid #7a2520; }
+
+.seletor-de-ano {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.seletor-de-ano label { margin: 0; }
+
+/* O botão herdava `margin-top: 1rem` da regra geral de `button` — a que
+ * afasta o envio do último campo de um formulário em coluna. Numa linha
+ * flexível centralizada, essa margem o empurrava para baixo da caixa de
+ * seleção: o "Filtrar" do Painel e o "Ver" do Controle. Os dois já têm o
+ * mesmo espaço interno vertical e a mesma borda; a altura de linha igual
+ * fecha a diferença de altura entre navegadores. */
+.seletor-de-ano button,
+.seletor-de-ano select {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.total-do-ano { font-size: 1.1rem; }
+
+.grade-de-meses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.grade-de-meses a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--areia);
+  border-radius: 0.4rem;
+  text-decoration: none;
+  color: var(--marca);
+  background: #fff;
+}
+.grade-de-meses .escolhido a { border-color: var(--marca); border-width: 2px; }
+.mes-nome { text-transform: capitalize; }
+.mes-quantidade { font-size: 0.85rem; color: var(--marca-suave); }
+
+/* 20/11, a pedido do Dimas: os cards dos meses eram pequenos (auto-fill
+ * de 9rem dava 7 por linha). Agora 4 colunas por 3 linhas ocupam a coluna
+ * central inteira — janeiro a abril, maio a agosto, setembro a dezembro —
+ * e a tabela de lançamentos continua logo abaixo, sem rolar. Em tela
+ * estreita, 2 colunas; no celular, 1. */
+.grade-de-meses {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.grade-de-meses a {
+  padding: 1rem 1.25rem;
+  gap: 0.35rem;
+  min-height: 7rem;
+  justify-content: center;
+}
+.grade-de-meses .mes-nome { font-size: 1.05rem; }
+.grade-de-meses strong { font-size: 1.35rem; }
+.grade-de-meses .mes-quantidade { font-size: 0.9rem; }
+
+@media (max-width: 48rem) {
+  .grade-de-meses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+  .grade-de-meses { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Bloco 8b: a linha do tempo do pagamento no card do hóspede. */
+.linha-do-tempo {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0.25rem;
+  border-left: 3px solid var(--areia);
+}
+.linha-do-tempo li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0 0.5rem 0.9rem;
+  position: relative;
+}
+.linha-do-tempo li::before {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  top: 0.5rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--borda-campo);
+}
+.linha-do-tempo li.feito::before { background: var(--marca); border-color: var(--marca); }
+.linha-do-tempo span { font-size: 0.9rem; color: var(--marca-suave); }
+
+/* --- Etapa 5, Bloco 16: o Painel da equipe em cards -------------------- */
+
+.resumo-em-linha, .atalhos { margin: 0.25rem 0 0.75rem; }
+
+.cartao-painel {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid var(--areia);
+  border-radius: 0.4rem;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+}
+.cartao-painel__foto {
+  flex: 0 0 9rem;
+  aspect-ratio: 4 / 3;
+  text-decoration: none;
+}
+.cartao-painel__dados { flex: 1 1 auto; min-width: 0; }
+.cartao-painel__dados h3 { margin: 0 0 0.25rem; }
+.cartao-painel__acoes {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 0;
+}
+
+.selos { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0 0; }
+.selo {
+  border: 1px solid var(--areia);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.9rem;
+  background: var(--areia-suave);
+}
+
+a.botao {
+  display: inline-block;
+  background: var(--marca);
+  color: #fff;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.3rem;
+  text-decoration: none;
+}
+
+.paginacao { display: flex; gap: 1rem; align-items: center; margin: 1rem 0; }
+
+@media (max-width: 40rem) {
+  .cartao-painel { flex-direction: column; }
+  .cartao-painel__foto { flex: 0 0 auto; width: 100%; }
+}
+
+/* =======================================================================
+ * AS DUAS BARRAS COM UMA MEDIDA SÓ — 20/11
+ *
+ * O cabeçalho da face pública e a barra da área interna nasceram em
+ * regras separadas, e divergiam em cinco pontos: a altura, o espaço
+ * entre os grupos, o tamanho da marca, a cor dos links e a altura do
+ * botão da direita ("Entrar"/"Painel" sem borda, "Sair" com 1px). O Dimas
+ * viu nos prints. Esta é a medida das duas, declarada uma vez, por
+ * último; `test_as_duas_barras_tem_a_mesma_medida` compara o valor final
+ * de cada propriedade nos dois lados.
+ * ===================================================================== */
+.barra,
+.cabecalho-publico {
+  padding: 0.85rem 0;
+  background: var(--marca-escura);
+  color: #fff;
+}
+
+.barra .coluna-central,
+.cabecalho-publico .coluna-central {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  min-height: 2.25rem;
+}
+
+.barra nav,
+.cabecalho-publico nav {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.barra nav a,
+.cabecalho-publico nav a { color: var(--creme); }
+
+.barra .marca,
+.cabecalho-publico .marca {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.barra .sair,
+.cabecalho-publico .entrar {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--creme);
+  border-radius: 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 20/11: a situação da devolução no Histórico do hóspede. */
+.devolucao { display: inline-block; margin-top: 0.2rem; }
+.devolucao--aguardando { color: #8a5a00; }
+.devolucao--devolvida { color: #2f5e3e; }
+.devolucao--sem_direito { color: #7a2520; }
+
+/* --- 20/11: os chalés no topo do Painel -------------------------------
+ * Um card por chalé ativo e o card de criar reserva fechando a grade:
+ * 2 colunas, que com os cinco chalés de hoje dão 3 linhas de 2 — pedido
+ * do Dimas, para cards e imagem maiores. A equipe vê a situação de hoje;
+ * o hóspede, não. */
+.grade-de-chales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+}
+
+/* Grade de duas colunas fixas, e não flex: o card não tem como quebrar a
+ * cor para cima do texto. Na primeira versão o quadradinho reusava a
+ * classe da foto da vitrine (`.foto-provisoria`), com regras de tamanho e
+ * de quebra próprias, e os cards ficaram desalinhados — o Dimas viu. */
+.chale-painel {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  height: 100%;
+  min-height: 9rem;
+  box-sizing: border-box;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--areia);
+  border-radius: 0.4rem;
+  color: var(--marca);
+  text-decoration: none;
+}
+.chale-painel:hover { border-color: var(--marca); }
+/* Proporção 4:3, a das fotos: quando elas chegarem, entram sem recorte. */
+.chale-painel__cor {
+  display: block;
+  width: 10rem;
+  height: 7.5rem;
+  border-radius: 0.35rem;
+}
+.chale-painel__dados { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.chale-painel__dados strong { font-size: 1.2rem; }
+.chale-painel__dados span { font-size: 0.95rem; color: var(--marca-suave); }
+.chale-painel__dados .chale-painel__hoje { font-weight: 600; }
+.chale-painel__dados .chale-painel__hoje--ocupado { color: #7a2520; }
+.chale-painel__dados .chale-painel__hoje--livre { color: #2f5e3e; }
+.chale-painel--novo {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  border-style: dashed;
+  border-color: var(--marca);
+}
+.chale-painel--novo strong { font-size: 1.15rem; }
+.chale-painel__mais {
+  font-size: 2.2rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+@media (max-width: 48rem) {
+  .grade-de-chales { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 30rem) {
+  .chale-painel { grid-template-columns: 6rem minmax(0, 1fr); }
+  .chale-painel__cor { width: 6rem; height: 4.5rem; }
+}
+
+/* 20/11: a tabela encostava no formulário de busca (Hóspedes, e o mesmo
+ * padrão em Contatos). Toda tabela logo depois de um formulário ganha
+ * distância dele. */
+form + table { margin-top: 1.25rem; }
+
+/* 20/11: o convite para reservar na página do chalé — Entrar e Criar
+ * conta lado a lado; o segundo com cara de botão secundário. */
+.acao-chale { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+a.botao.botao--secundario {
+  background: #fff;
+  color: var(--marca);
+  border: 1px solid var(--marca);
+}
+.convite-para-reservar { font-weight: 600; margin-bottom: 0.25rem; }
+
+/* =====================================================================
+ * Bloco 17 — a conversa da reserva e "Fale com a pousada".
+ * O mural é uma lista ordenada, sem JavaScript. O texto mantém as
+ * quebras de linha de quem escreveu (pre-wrap), e uma palavra comprida
+ * não estoura a coluna (overflow-wrap).
+ * ===================================================================== */
+.mural {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.mural-mensagem {
+  border: 1px solid var(--areia);
+  border-radius: 3px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.6rem;
+  max-width: 40rem;
+}
+
+.mural-mensagem--hospede { background: #ffffff; }
+.mural-mensagem--equipe { background: var(--areia-suave); margin-left: 2rem; }
+.mural-mensagem--nao-lida { border-color: var(--terracota); border-width: 2px; }
+
+.mural-autor { margin: 0 0 0.3rem; font-size: 0.9rem; }
+
+.mural-texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.selo-nao-lida { color: #8a5a00; font-weight: bold; }
+
+
+.aviso-provisorio { background: #fff7e0; border-color: #e6cf8f; color: #6b4e00; }
+
+.contatos-da-pousada {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.2rem;
+  margin: 1.25rem 0;
+}
+
+.contatos-da-pousada dt { font-weight: bold; }
+.contatos-da-pousada dd { margin: 0; }
+
+/* Bloco 17b (21/11, pedido do Dimas): o campo da conversa tem a largura das
+ * caixas do mural e tamanho FIXO. Antes ele herdava os 22rem do formulário
+ * e podia ser esticado pela tela inteira com o canto. */
+.formulario--conversa { max-width: 40rem; }
+
+.formulario--conversa textarea {
+  width: 100%;
+  box-sizing: border-box;
+  height: 7.5rem;
+  resize: none;
+}
+
+/* O botão não acompanha os 40rem do campo. */
+.formulario--conversa button { align-self: flex-start; min-width: 12rem; }
+
+/* Bloco 17b: o aviso de "nova resposta da pousada", no Painel do hóspede e
+ * no card de Minhas reservas. Mesma cor do selo "não lida" da equipe. */
+.aviso-resposta { background: #fff7e0; border-color: var(--terracota); color: #5a4100; }
+.aviso-resposta p { margin: 0.2rem 0; }
+.aviso-resposta--card { display: inline-block; margin-right: 0.6rem; padding: 0.2rem 0.5rem; }
+
+/* =====================================================================
+ * Bloco 17c (21/11, pedidos do Dimas) — botões.
+ *
+ * Três tipos, cada um com o seu efeito, só em CSS (sem JavaScript):
+ *
+ *   principal    escuro: `button`, `a.botao`
+ *                mouse: clareia e sobe 1 px, com sombra; clique: afunda
+ *   secundário   contornado: `button.secundario`, `a.botao.botao--secundario`
+ *                mouse: ganha fundo claro; clique: a borda escurece
+ *   destrutivo   `.perigo` (cancelar, desistir, remover, excluir)
+ *                mouse: tom vermelho suave; clique: o vermelho fica forte
+ *
+ * `:focus-visible` dá a quem usa o teclado um contorno nítido — o efeito
+ * de mouse sozinho não chega a essa pessoa. E quem pede menos movimento
+ * ao sistema operacional não recebe transição nem deslocamento.
+ * ===================================================================== */
+
+/* Os botões do card do Painel da equipe, menores: o card é denso, e os
+ * três lado a lado pesavam mais que o próprio conteúdo. */
+.cartao-painel__acoes { gap: 0.6rem; }
+.cartao-painel__acoes a.botao {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* A caixa da mensagem mede 40rem com borda e espaço interno, como o campo
+ * de resposta: as duas bordas da direita se alinham. */
+.mural-mensagem { box-sizing: border-box; }
+
+/* O terceiro botão do card do hóspede, ao lado dos de pagamento. */
+.cartao-reserva__acoes a.botao { margin-top: 0.25rem; }
+
+button,
+a.botao {
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+              box-shadow 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+
+/* Principal */
+button:not(.secundario):not(.sair):hover,
+a.botao:not(.botao--secundario):hover {
+  background: var(--marca-clara);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+button:not(.secundario):not(.sair):active,
+a.botao:not(.botao--secundario):active {
+  background: var(--marca-clique);
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* Secundário */
+button.secundario:hover,
+a.botao.botao--secundario:hover { background: var(--creme); }
+button.secundario:active,
+a.botao.botao--secundario:active {
+  background: var(--areia);
+  border-color: var(--marca-clique);
+}
+
+/* Destrutivo: vem depois do secundário e o sobrepõe. */
+button.perigo {
+  color: #8a2b22;
+  border-color: #8a2b22;
+}
+button.perigo:hover { background: #fdecea; }
+button.perigo:active {
+  background: #f6d2cd;
+  border-color: #6d1f18;
+  color: #6d1f18;
+}
+
+/* Teclado */
+button:focus-visible,
+a.botao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Na barra escura, o contorno de foco é creme. O terracota do foco tinha
+ * 2,0:1 sobre o oliva da barra, abaixo dos 3:1 que a WCAG pede para o
+ * indicador de foco; sobre a imbuia cairia a 1,6:1. Achado ao calcular
+ * o contraste da troca de cor, em 23/11. */
+.barra :focus-visible,
+.cabecalho-publico :focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a.botao { transition: none; }
+  button:not(.secundario):not(.sair):hover,
+  a.botao:not(.botao--secundario):hover { transform: none; }
+}
+
+/* Bloco 17c: os links que ficavam sozinhos na linha viraram botões
+ * contornados. O grupo os põe lado a lado, e a frase que às vezes vem
+ * junto ("Não tem conta?") fica alinhada ao centro do botão. Links no meio
+ * de uma frase, nos menus e nas linhas de tabela continuam links. */
+.acoes-de-navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+
+/* Os botões de navegação no tamanho dos botões do card do Painel: são
+ * caminhos, não a ação principal da tela (21/11, pedido do Dimas sobre o
+ * cadastro, estendido a todos para que o sistema fale uma língua só). */
+.acoes-de-navegacao a.botao {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* No login, os três caminhos numa linha da largura do formulário: cada
+ * botão cresce até a linha fechar, sem quebrar o próprio texto. */
+.acoes-de-entrada { flex-wrap: nowrap; gap: 0.5rem; }
+.acoes-de-entrada a.botao {
+  flex: 1 1 auto;
+  text-align: center;
+  white-space: nowrap;
+  padding: 0.35rem 0.5rem;
+}
+
+/* Bloco 17d (21/11, pedido do Dimas): "Marcar como cancelada" é decisão
+ * importante — no tamanho dos botões da página ("Enviar resposta") e
+ * alinhado à esquerda, e não miúdo e recuado como os de linha de tabela
+ * (`.acao`). */
+.acao-da-situacao { margin: 0.75rem 0; }
+.acao-da-situacao button { margin: 0; }
+
+/* No login, os avisos vêm depois dos três caminhos. */
+.cartao-entrada .acoes-de-entrada + .avisos { margin-top: 0.5rem; }
+
+/* No login, o aviso tem a largura do botão Entrar e dos três caminhos —
+ * fora daqui ele continua do tamanho do próprio texto (`fit-content`). */
+.cartao-entrada .avisos .aviso { width: 100%; }
+
+/* Bloco 17e: os dois cancelamentos da equipe, lado a lado, cada um com a
+ * nota de quanto volta ao hóspede logo abaixo do botão. */
+.cancelamento-pela-equipe { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.cancelamento-pela-equipe .acao-da-situacao { margin: 0; }
+.cancelamento-pela-equipe .nota-campo { margin: 0.35rem 0 0; }
+
+/* Bloco 18a: o período dos relatórios, na mesma linha do "Ver", como o
+ * seletor de ano do Controle (e pelo mesmo motivo, sem a margem do botão). */
+.seletor-de-periodo {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.seletor-de-periodo label { margin: 0; }
+.seletor-de-periodo button,
+.seletor-de-periodo input {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Os números alinhados à direita, para comparar de olho. */
+.relatorio-ocupacao td:not(:first-child),
+.relatorio-ocupacao th:not(:first-child),
+.relatorio-reservas td:last-child,
+.relatorio-reservas th:last-child,
+.relatorio-mensagens td:last-child { text-align: right; }
+.relatorio-reservas,
+.relatorio-mensagens { max-width: 32rem; }
+
+/* Bloco 18b: o índice da página "Como usar", em colunas que se ajustam à
+ * largura, e cada tarefa com o mesmo respiro. */
+.indice-como-usar ul {
+  columns: 2 16rem;
+  margin: 0.5rem 0 1.5rem;
+  padding-left: 1.2rem;
+}
+.indice-como-usar li { margin-bottom: 0.3rem; }
+.tarefa + .tarefa { margin-top: 1.75rem; }
+
+/* Bloco 18c: o aviso de backup em dia, discreto; atrasado, usa .aviso-erro. */
+.aviso-backup { background: var(--areia-suave); border-color: var(--areia); color: var(--marca); font-size: 0.9rem; }
+
+/* =====================================================================
+ * Bloco 18e: o logo e a apresentação de fotos da página inicial.
+ * ===================================================================== */
+
+/* O selo da barra é a ilustração do logo, sem as letras. Cabe na altura
+ * mínima das duas barras (2.25rem), que continuam com a mesma medida. */
+.barra .marca,
+.cabecalho-publico .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.marca__selo {
+  display: block;
+  width: 72px;
+  height: 36px;
+  border-radius: 4px;
+}
+
+/* Apresentação de fotos — só CSS.
+ *
+ * As nove fotos ficam empilhadas no mesmo lugar, e cada uma faz a mesma
+ * animação de opacidade, com um atraso diferente. O ciclo tem 27 s: cada
+ * foto entra em 1 s, fica 3 s inteira e sai em 1 s, por baixo da seguinte,
+ * que já entrou. A primeira começa um segundo "adiantada" (-1 s), para já
+ * estar inteira quando a página abre. (23/11, pedido do Dimas: de 4 para
+ * 3 s por foto; o ciclo era de 36 s.)
+ *
+ *   0%     -> 0      (começa a entrar)
+ *   3.70%  -> 1      (1 s: inteira)
+ *   14.81% -> 1      (4 s: começa a sair, a seguinte já está inteira)
+ *   18.52% -> 0      (5 s: saiu)
+ *
+ * Trocar o número de fotos exige trocar o ciclo, as porcentagens e os
+ * atrasos; `test_pagina_inicial.py` confere que há um atraso por foto. */
+.fotos-da-pousada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+}
+.fotos-da-pousada__lista {
+  order: -1;
+  flex: 0 0 100%;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--marca-escura);
+}
+.fotos-da-pousada__lista li {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: troca-de-foto 27s linear infinite;
+}
+.fotos-da-pousada__lista li:first-child { opacity: 1; }
+.fotos-da-pousada__lista img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fotos-da-pousada__lista li:nth-child(1) { animation-delay: -1s; }
+.fotos-da-pousada__lista li:nth-child(2) { animation-delay: 2s; }
+.fotos-da-pousada__lista li:nth-child(3) { animation-delay: 5s; }
+.fotos-da-pousada__lista li:nth-child(4) { animation-delay: 8s; }
+.fotos-da-pousada__lista li:nth-child(5) { animation-delay: 11s; }
+.fotos-da-pousada__lista li:nth-child(6) { animation-delay: 14s; }
+.fotos-da-pousada__lista li:nth-child(7) { animation-delay: 17s; }
+.fotos-da-pousada__lista li:nth-child(8) { animation-delay: 20s; }
+.fotos-da-pousada__lista li:nth-child(9) { animation-delay: 23s; }
+
+@keyframes troca-de-foto {
+  0% { opacity: 0; }
+  3.70% { opacity: 1; }
+  14.81% { opacity: 1; }
+  18.52% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Para só com a caixa marcada: desmarcou, volta a passar na hora.
+ *
+ * Até 23/11 também parava enquanto a caixa tinha o foco (`:focus-within`).
+ * Defeito visto pelo Dimas: depois do clique a caixa continua com o foco,
+ * e desmarcar não fazia as fotos voltarem até clicar fora. Trocar por
+ * `:focus-visible` não resolveria — quem usa teclado desmarca com a
+ * barra de espaço e o foco continua na caixa. A pausa com o cursor em
+ * cima saiu em 22/11. A WCAG 2.2.2 pede um jeito de parar: a caixa. */
+.fotos-da-pousada__pausa:checked ~ .fotos-da-pousada__lista li {
+  animation-play-state: paused;
+}
+
+/* Quem pediu menos movimento vê a primeira foto, parada, e não precisa
+ * de uma caixa para parar o que já não se move. */
+@media (prefers-reduced-motion: reduce) {
+  .fotos-da-pousada__lista li { animation: none; }
+  .fotos-da-pousada__pausa,
+  .fotos-da-pousada__pausa + label { display: none; }
+}

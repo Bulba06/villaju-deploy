@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}Hóspedes — VillaJu{% endblock %}
+
+{% block conteudo %}
+<h1>Hóspedes</h1>
+
+<p>{{ total }} cadastrado{{ 's' if total != 1 }}.</p>
+
+{# Sem botão de cadastrar. Esta área é de leitura e correção desde o
+   Bloco 4 da Etapa 5: quem cria o registro é a própria pessoa, pelo
+   autocadastro público com confirmação por e-mail. #}
+<p class="nota-campo">
+  O cadastro é feito pela própria pessoa, em <strong>/cadastro</strong>,
+  com confirmação por e-mail. Aqui a equipe consulta, corrige e desativa.
+</p>
+
+{# Busca pelo índice HMAC. O campo cifrado não é pesquisável: o AES-GCM é
+   não determinístico, e cifrar o mesmo e-mail duas vezes produz bytes
+   diferentes. O índice resolve sem revelar o valor. #}
+<form method="get" action="{{ url_for('hospedes.listar') }}">
+  <label for="busca">Buscar por documento ou e-mail</label>
+  <input type="text" id="busca" name="busca" value="{{ busca }}"
+         maxlength="150">
+  <button type="submit">Buscar</button>
+  {% if busca %}
+  <a class="botao botao--secundario" href="{{ url_for('hospedes.listar') }}">Limpar</a>
+  {% endif %}
+</form>
+
+{% if hospedes %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Nome</th>
+      <th>Documento</th>
+      <th>Telefone</th>
+      <th>E-mail</th>
+      <th>Cadastrado em</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {# Os valores chegam aqui já decifrados pelo repositório. Nenhum campo
+       usa `|safe`: tudo passa pelo escape do Jinja2, inclusive o que foi
+       digitado por quem cadastrou. #}
+    {% for hospede in hospedes %}
+    <tr>
+      <td>{{ hospede.id }}</td>
+      {% if not hospede.legivel %}
+      {# O registro existe mas não passou na verificação de integridade.
+         Pode ser dado da massa fictícia, gerado antes de a cifragem
+         existir, ou adulteração. A linha aparece para que o problema seja
+         visível, em vez de a página inteira cair. #}
+      <td colspan="4"><em>registro não legível — verificar integridade</em></td>
+      {% else %}
+      <td>{{ hospede.nome }}</td>
+      <td>{{ hospede.documento }}</td>
+      <td>{{ hospede.telefone or '—' }}</td>
+      <td>{{ hospede.email or '—' }}</td>
+      {% endif %}
+      <td>{{ hospede.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td>
+        {% if hospede.legivel %}
+        <a href="{{ url_for('hospedes.editar', identificador=hospede.id) }}">Editar</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif busca %}
+<p>Nenhum hóspede encontrado com esse documento ou e-mail.</p>
+{% else %}
+<p>Nenhum hóspede cadastrado.</p>
+{% endif %}
+{% endblock %}

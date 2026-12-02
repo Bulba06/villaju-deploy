@@ -1,0 +1,135 @@
+<!doctype html>
+{#
+  Molde de todas as páginas da área autenticada.
+
+  Sem framework de estilo e sem JavaScript, por decisão do grupo: a
+  Entrega 2 é avaliada pelo funcionamento, não pela aparência. O CSS
+  próprio cobre apenas legibilidade.
+
+  O escape automático do Jinja2 está ativo e nenhum conteúdo vindo do
+  usuário usa o filtro `|safe`. Com ele, `<script>` digitado num campo é
+  renderizado como texto, não executado.
+#}
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}VillaJu{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/villaju.css') }}">
+  {# Etapa 5, Bloco 7: o card da reserva pede atualização automática
+     enquanto o prazo do Pix corre em minutos — sem JavaScript. #}
+  {% block cabeca %}{% endblock %}
+</head>
+{# A classe do corpo permite que uma página peça tratamento próprio de
+   layout sem precisar de molde separado. A tela de entrada usa isso para
+   centralizar o cartão na vertical. #}
+<body class="{% block classe_corpo %}{% endblock %}">
+
+{% if sessao_usuario %}
+{# A barra é uma faixa de largura inteira com o conteúdo dentro da mesma
+   coluna do corpo, desde o Bloco 13. Antes, a marca encostava na borda
+   esquerda da janela e a identificação na direita enquanto o conteúdo
+   ficava centralizado: três alinhamentos diferentes na mesma tela. #}
+<header class="barra">
+  <div class="coluna-central">
+  {# A marca leva à vitrine pública, e não é mais só um rótulo.
+
+     Quem entra no sistema ficava sem caminho de volta para os chalés: a
+     face pública continuava lá, mas sem link para ela a partir de
+     dentro. Para o hóspede isso era um cercado — ele entrava e via duas
+     telas. #}
+  {# Bloco 18e: o selo é a ilustração do logo, sem as letras — a 36 px
+     elas não se leem. `alt` vazio porque o nome vem escrito ao lado: o
+     leitor de tela diria "VillaJu" duas vezes. #}
+  <a class="marca" href="{{ url_for('publico.inicio') }}"><img class="marca__selo" src="{{ url_for('static', filename='img/marca/villaju-selo.jpg') }}" alt="" width="72" height="36">VillaJu</a>
+  <nav>
+    <a href="{{ url_for('painel.inicio') }}">Painel</a>
+    {% if tem_perfil('administrador', 'recepcionista') %}
+    <a href="{{ url_for('pagamentos.cards') }}">Pagamentos</a>
+    <a href="{{ url_for('reservas.disponibilidade') }}">Disponibilidade</a>
+    <a href="{{ url_for('hospedes.listar') }}">Hóspedes</a>
+    <a href="{{ url_for('relatorios.ver') }}">Relatórios</a>
+    {% endif %}
+    {% if tem_perfil('administrador') %}
+    <a href="{{ url_for('chales.listar') }}">Chalés</a>
+    {% endif %}
+    {% if tem_perfil('hospede') %}
+    <a href="{{ url_for('reservas.minhas') }}">Minhas reservas</a>
+    <a href="{{ url_for('reservas.perfil') }}">Meu perfil</a>
+    {# As duas telas públicas que interessam a quem já tem conta.
+
+       Elas não exigem sessão e sempre estiveram abertas — o que faltava
+       era caminho até elas a partir de dentro. A alternativa seria criar
+       telas internas equivalentes, que mostrariam a mesma coisa com
+       outro molde e teriam de ser mantidas em dobro. #}
+    <a href="{{ url_for('publico.inicio') }}#chales">Chalés</a>
+    {# "Consultar disponibilidade" saiu da barra em 20/11, a pedido do
+       Dimas: a consulta é o botão principal da página inicial, que
+       "Chalés" já abre. #}
+    {% endif %}
+    {# Esconder o link é conveniência de interface, NÃO controle de acesso:
+       a rota continua decorada com @requer_perfil e responde 403 a quem
+       digitar o endereço. #}
+    {% if tem_perfil('administrador') %}
+    <a href="{{ url_for('painel.auditoria') }}">Auditoria</a>
+    <a href="{{ url_for('pagamentos.controle') }}">Controle</a>
+    {% endif %}
+    {# A caixa de saída só existe em modo arquivo. O link some junto com a
+       rota, para não oferecer caminho que responde 404. #}
+    {% if tem_perfil('administrador') and config.EMAIL_MODO == 'arquivo' %}
+    <a href="{{ url_for('mensagens.listar') }}">Caixa de saída</a>
+    {% endif %}
+    {# Bloco 18b: o roteiro de uso, por último — é para consultar, não
+       para o trabalho do dia. #}
+    {% if tem_perfil('administrador', 'recepcionista') %}
+    <a href="{{ url_for('ajuda.como_usar') }}">Como usar</a>
+    {% endif %}
+  </nav>
+  {# Bloco 18e (21/11, pedido do Dimas): só o perfil. O nome está no
+     "Olá" do Painel; na barra, em toda página, era nome exposto à toa. #}
+  {# O valor no banco é `hospede`, sem acento; a tela escreve em português. #}
+  <span class="identificacao">
+    {{ rotulo_do_perfil.get(sessao_usuario.perfil, sessao_usuario.perfil) }}
+  </span>
+  {# Logout por POST: com GET, bastaria a um sítio hostil embutir uma
+     imagem apontando para /logout para derrubar a sessão de quem
+     visitasse a página. #}
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="sair" type="submit">Sair</button>
+  </form>
+  </div>
+</header>
+{% endif %}
+
+{# Um invólucro só dentro da `main`, e isso conserta um defeito.
+
+   As mensagens e o conteúdo eram IRMÃOS aqui. Na tela de entrada, em que
+   `body.entrada main` é flex centralizado, os dois viravam itens lado a
+   lado — e a mensagem "Sessão encerrada" aparecia à ESQUERDA do cartão,
+   empurrando-o para fora do centro. Não era descentralização: era a
+   mensagem ocupando uma coluna própria.
+
+   Com um filho só, a `main` centraliza o que deve centralizar.
+
+   O bloco `avisos` existe para que uma tela decida onde põe as
+   mensagens. A de entrada as põe dentro do cartão, abaixo do
+   formulário. #}
+<main class="coluna-central">
+  <div class="conteudo-principal">
+    {% block avisos %}
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+          {% for categoria, texto in mensagens %}
+          <p class="aviso aviso-{{ categoria }}">{{ texto }}</p>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    {% endblock %}
+
+    {% block conteudo %}{% endblock %}
+  </div>
+</main>
+
+</body>
+</html>
